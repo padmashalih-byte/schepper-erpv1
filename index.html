@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Schepper Site Progress ERP</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS File -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="logo-loader">
+                <img id="appLogo" src="" alt="Schepper" style="display:none;">
+                <h1>SCHEPPER</h1>
+            </div>
+            <div class="spinner"></div>
+            <p>Loading Site Progress ERP...</p>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen" style="display: none;">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="logo-upload-area" onclick="app.uploadLogo()">
+                    <img id="companyLogo" src="" alt="Logo" style="display:none;">
+                    <div id="logoPlaceholder">
+                        <span>📷</span>
+                        <p>Upload Logo</p>
+                    </div>
+                </div>
+                <input type="file" id="logoInput" accept="image/*" style="display:none;">
+                
+                <h1>SCHEPPER</h1>
+                <p>Site Progress Management</p>
+            </div>
+            
+            <div class="login-form">
+                <div id="loginAlert"></div>
+                
+                <div class="form-group">
+                    <label>Select Company *</label>
+                    <select id="loginCompany" class="form-control">
+                        <option value="">-- Select Company --</option>
+                        <option value="SEPL">SEPL - Schepper Engineering</option>
+                        <option value="SMCPL">SMCPL - Schepper Metal Ceilings</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" id="loginEmail" class="form-control" placeholder="Enter your email">
+                </div>
+                
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="Enter password">
+                </div>
+                
+                <button class="btn btn-primary btn-block" onclick="app.login()">
+                    <span>LOGIN</span>
+                </button>
+                
+                <button class="btn btn-secondary btn-block" onclick="app.showForgotPassword()">
+                    Forgot Password?
+                </button>
+                
+                <div class="login-footer">
+                    <p>Default Password: Schepper@1234</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="mainDashboard" class="screen" style="display: none;">
+        <!-- Top Navigation Bar -->
+        <nav class="navbar">
+            <div class="navbar-content">
+                <div class="navbar-left">
+                    <img id="navLogo" src="" alt="Logo" class="nav-logo" style="display:none;">
+                    <div>
+                        <h2 id="welcomeUser">Welcome</h2>
+                        <p id="userCompany" class="company-name"></p>
+                    </div>
+                </div>
+                <div class="navbar-right">
+                    <button class="icon-btn" onclick="app.showNotifications()">
+                        <span class="notification-badge" id="notificationCount" style="display:none;">0</span>
+                        🔔
+                    </button>
+                    <button class="icon-btn" onclick="app.logout()">
+                        🚪
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="dashboard" onclick="app.switchTab('dashboard')">
+                <span class="tab-icon">📊</span>
+                <span class="tab-label">Dashboard</span>
+            </button>
+            <button class="tab-btn" data-tab="projects" onclick="app.switchTab('projects')">
+                <span class="tab-icon">📁</span>
+                <span class="tab-label">Projects</span>
+            </button>
+            <button class="tab-btn" data-tab="reports" onclick="app.switchTab('reports')">
+                <span class="tab-icon">📈</span>
+                <span class="tab-label">Reports</span>
+            </button>
+            <button class="tab-btn" data-tab="settings" onclick="app.switchTab('settings')">
+                <span class="tab-icon">⚙️</span>
+                <span class="tab-label">Settings</span>
+            </button>
+        </div>
+
+        <!-- Tab Contents -->
+        <div class="tab-content">
+            <!-- Dashboard Tab -->
+            <div id="dashboardTab" class="tab-pane active">
+                <div class="container">
+                    <!-- Statistics Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card gradient-orange">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-details">
+                                <div class="stat-number" id="totalProjects">0</div>
+                                <div class="stat-label">Total Projects</div>
+                            </div>
+                        </div>
+                        <div class="stat-card gradient-blue">
+                            <div class="stat-icon">🚀</div>
+                            <div class="stat-details">
+                                <div class="stat-number" id="activeProjects">0</div>
+                                <div class="stat-label">Active</div>
+                            </div>
+                        </div>
+                        <div class="stat-card gradient-green">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-details">
+                                <div class="stat-number" id="completedProjects">0</div>
+                                <div class="stat-label">Completed</div>
+                            </div>
+                        </div>
+                        <div class="stat-card gradient-yellow">
+                            <div class="stat-icon">⏳</div>
+                            <div class="stat-details">
+                                <div class="stat-number" id="pendingUpdates">0</div>
+                                <div class="stat-label">Pending</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Quick Actions</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="quick-actions">
+                                <button class="quick-action-btn" onclick="app.showNewProject()">
+                                    <span class="action-icon">➕</span>
+                                    <span>New Project</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="app.quickUpdate()">
+                                    <span class="action-icon">📝</span>
+                                    <span>Daily Update</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="app.generateQuickReport()">
+                                    <span class="action-icon">📄</span>
+                                    <span>Quick Report</span>
+                                </button>
+                                <button class="quick-action-btn" onclick="app.shareReport()">
+                                    <span class="action-icon">📤</span>
+                                    <span>Share</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Projects -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Recent Projects</h3>
+                            <button class="btn-text" onclick="app.switchTab('projects')">View All</button>
+                        </div>
+                        <div class="card-body">
+                            <div id="recentProjectsList"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Updates Alert -->
+                    <div id="pendingUpdatesAlert" class="card alert-card" style="display:none;">
+                        <div class="card-body">
+                            <h4>⚠️ Pending Updates</h4>
+                            <p>You have projects that need today's update</p>
+                            <div id="pendingProjectsList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects Tab -->
+            <div id="projectsTab" class="tab-pane">
+                <div class="container">
+                    <div class="section-header">
+                        <h2>Projects</h2>
+                        <button class="btn btn-primary" onclick="app.showNewProject()">
+                            + New Project
+                        </button>
+                    </div>
+
+                    <!-- Project Filters -->
+                    <div class="filter-bar">
+                        <select id="projectFilter" class="form-control" onchange="app.filterProjects()">
+                            <option value="all">All Projects</option>
+                            <option value="active">Active</option>
+                            <option value="completed">Completed</option>
+                            <option value="on-hold">On Hold</option>
+                        </select>
+                    </div>
+
+                    <!-- Projects List -->
+                    <div id="projectsList" class="projects-grid"></div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reportsTab" class="tab-pane">
+                <div class="container">
+                    <div class="section-header">
+                        <h2>Reports & Analytics</h2>
+                    </div>
+
+                    <!-- Report Generation -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Generate Reports</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Select Project</label>
+                                <select id="reportProject" class="form-control">
+                                    <option value="all">All Projects</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Report Type</label>
+                                <select id="reportType" class="form-control">
+                                    <option value="daily">Daily Report</option>
+                                    <option value="weekly">Weekly Report</option>
+                                    <option value="monthly">Monthly Report</option>
+                                    <option value="complete">Complete Report</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary btn-block" onclick="app.generateReport()">
+                                Generate Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Analytics Chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Project Progress Overview</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="progressChart"></div>
+                        </div>
+                    </div>
+
+                    <!-- Export Options -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Export & Share</h3>
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-whatsapp btn-block" onclick="app.shareViaWhatsApp()">
+                                📱 Share via WhatsApp
+                            </button>
+                            <button class="btn btn-email btn-block" onclick="app.shareViaEmail()">
+                                📧 Send via Email
+                            </button>
+                            <button class="btn btn-secondary btn-block" onclick="app.downloadReport()">
+                                💾 Download Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settingsTab" class="tab-pane">
+                <div class="container">
+                    <div class="section-header">
+                        <h2>Settings</h2>
+                    </div>
+
+                    <!-- Profile Settings -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Profile Information</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Name</label>
+                                <input type="text" id="profileName" class="form-control" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="profileEmail" class="form-control" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Company</label>
+                                <input type="text" id="profileCompany" class="form-control" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Role</label>
+                                <input type="text" id="profileRole" class="form-control" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Buddy System -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Buddy Assignment</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted">Assign your projects to a colleague when you're away</p>
+                            <div class="form-group">
+                                <label>Select Buddy</label>
+                                <select id="buddySelect" class="form-control">
+                                    <option value="">-- Select Colleague --</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary btn-block" onclick="app.assignBuddy()">
+                                Assign Projects to Buddy
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Reminder Settings -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Reminder Settings</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Daily Reminder Time</label>
+                                <input type="time" id="reminderTime" class="form-control" value="10:00">
+                            </div>
+                            <button class="btn btn-primary btn-block" onclick="app.saveReminderSettings()">
+                                Save Reminder Settings
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Security -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Security</h3>
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-secondary btn-block" onclick="app.changePassword()">
+                                Change Password
+                            </button>
+                            <button class="btn btn-danger btn-block" onclick="app.logout()">
+                                Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Action Button -->
+        <button class="fab" onclick="app.quickUpdate()">
+            <span>+</span>
+        </button>
+    </div>
+
+    <!-- New Project Modal -->
+    <div id="newProjectModal" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Create New Project</h3>
+                    <button class="modal-close" onclick="app.closeModal('newProjectModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="newProjectForm">
+                        <div class="form-group">
+                            <label>Project Name *</label>
+                            <input type="text" id="projectName" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Location *</label>
+                            <input type="text" id="projectLocation" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group col-6">
+                                <label>Installation Type *</label>
+                                <select id="installationType" class="form-control" required>
+                                    <option value="Metal Ceiling">Metal Ceiling</option>
+                                    <option value="Exterior Cladding">Exterior Cladding</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group col-6">
+                                <label>Product</label>
+                                <input type="text" id="projectProduct" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group col-6">
+                                <label>Sales Person</label>
+                                <input type="text" id="salesPerson" class="form-control">
+                            </div>
+                            
+                            <div class="form-group col-6">
+                                <label>Installer Name</label>
+                                <input type="text" id="installerName" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group col-6">
+                                <label>Start Date *</label>
+                                <input type="date" id="startDate" class="form-control" required>
+                            </div>
+                            
+                            <div class="form-group col-6">
+                                <label>Expected Completion</label>
+                                <input type="date" id="completionDate" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group col-6">
+                                <label>Manpower</label>
+                                <input type="number" id="manpower" class="form-control" min="1">
+                            </div>
+                            
+                            <div class="form-group col-6">
+                                <label>Site Supervisor</label>
+                                <input type="text" id="executionPerson" class="form-control">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="app.closeModal('newProjectModal')">Cancel</button>
+                    <button class="btn btn-primary" onclick="app.createProject()">Create Project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Update Modal -->
+    <div id="updateModal" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="updateProjectTitle">Daily Progress Update</h3>
+                    <button class="modal-close" onclick="app.closeModal('updateModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <form id="updateForm">
+                        <div class="date-display">
+                            <span>📅</span>
+                            <span id="updateDate"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Progress (%) *</label>
+                            <div class="progress-input">
+                                <input type="range" id="progressRange" min="0" max="100" value="0" 
+                                       oninput="app.updateProgressValue(this.value)">
+                                <input type="number" id="progressValue" min="0" max="100" value="0" 
+                                       oninput="app.updateProgressRange(this.value)">
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressPreview" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Work Description *</label>
+                            <textarea id="workDescription" class="form-control" rows="3" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Issues/Challenges</label>
+                            <textarea id="issues" class="form-control" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Tomorrow's Plan</label>
+                            <textarea id="tomorrowPlan" class="form-control" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Site Status</label>
+                            <select id="siteStatus" class="form-control">
+                                <option value="Active">Active</option>
+                                <option value="On Hold">On Hold</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Upload Progress Photos</label>
+                            <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+                                <span class="upload-icon">📷</span>
+                                <p>Click to upload photos</p>
+                                <small>Max 5 photos, 5MB each</small>
+                            </div>
+                            <input type="file" id="photoInput" multiple accept="image/*" style="display:none;" 
+                                   onchange="app.handlePhotoUpload(event)">
+                            <div class="photo-preview" id="photoPreview"></div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="app.closeModal('updateModal')">Cancel</button>
+                    <button class="btn btn-primary" onclick="app.saveUpdate()">Save Update</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Preview Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Report Preview</h3>
+                    <button class="modal-close" onclick="app.closeModal('reportModal')">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="report-preview" id="reportPreview"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-whatsapp" onclick="app.shareReportWhatsApp()">
+                        📱 WhatsApp
+                    </button>
+                    <button class="btn btn-email" onclick="app.shareReportEmail()">
+                        📧 Email
+                    </button>
+                    <button class="btn btn-primary" onclick="app.downloadReport()">
+                        💾 Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- JavaScript File -->
+    <script src="app.js"></script>
+</body>
+</html>
